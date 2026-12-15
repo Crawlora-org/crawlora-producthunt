@@ -1,0 +1,4973 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.LeaderboardAdItem": {
+      "properties": {
+        "channel_kind": {
+          "description": "Placement type of the ad, for example `feed`.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt ID of the ad.",
+          "type": "string"
+        },
+        "large_asset_uuid": {
+          "description": "Identifier of the large ad image on Product Hunt's image host.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name shown on the ad.",
+          "type": "string"
+        },
+        "post": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardAdPost"
+            }
+          ],
+          "description": "Launch post the ad promotes, when it promotes one."
+        },
+        "small_asset_uuid": {
+          "description": "Identifier of the small ad image on Product Hunt's image host.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Kind of ad entry as Product Hunt labels it, for example `Channel`.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Short tagline shown on the ad.",
+          "type": "string"
+        },
+        "thumbnail_uuid": {
+          "description": "Identifier of the ad thumbnail image on Product Hunt's image host.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Link the ad points to.",
+          "type": "string"
+        },
+        "variation_id": {
+          "description": "Identifier of the ad variation shown.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.LeaderboardAdPost": {
+      "properties": {
+        "comments_count": {
+          "description": "Number of comments on the launch.",
+          "type": "integer"
+        },
+        "created_at": {
+          "description": "ISO 8601 timestamp of when the launch was created.",
+          "type": "string"
+        },
+        "disabled_when_scheduled": {
+          "description": "Whether upvoting is disabled while the launch is scheduled.",
+          "type": "boolean"
+        },
+        "embargo_preview_at": {
+          "description": "ISO 8601 timestamp of the embargo preview, when the launch has one.",
+          "type": "string"
+        },
+        "featured_at": {
+          "description": "ISO 8601 timestamp of when Product Hunt featured the launch.",
+          "type": "string"
+        },
+        "featured_comment": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryAdComment"
+            }
+          ],
+          "description": "Comment Product Hunt features on the launch."
+        },
+        "has_voted": {
+          "description": "Whether the viewer has upvoted this launch.",
+          "type": "boolean"
+        },
+        "hide_votes_count": {
+          "description": "Whether the maker hides the vote count for this launch.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Product Hunt ID of the promoted launch post.",
+          "type": "string"
+        },
+        "latest_score": {
+          "description": "Current upvote score of the launch.",
+          "type": "integer"
+        },
+        "launch_day_score": {
+          "description": "Upvote score the launch had on its launch day.",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Name of the promoted launch.",
+          "type": "string"
+        },
+        "product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardProductRef"
+            }
+          ],
+          "description": "Product the launch belongs to."
+        },
+        "randomization_status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardRandomizationStatus"
+            }
+          ],
+          "description": "Whether and when Product Hunt randomizes where this launch appears."
+        },
+        "slug": {
+          "description": "URL slug of the promoted launch post.",
+          "type": "string"
+        },
+        "topics": {
+          "description": "Topics the launch is tagged with.",
+          "items": {
+            "$ref": "#/definitions/producthunt.LeaderboardTopic"
+          },
+          "type": "array"
+        },
+        "updated_at": {
+          "description": "ISO 8601 timestamp of the last update to the launch.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.LeaderboardGhostItem": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the empty ad slot.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Kind of entry as Product Hunt labels it. Always `Ghost`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.LeaderboardItem": {
+      "properties": {
+        "ad": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardAdItem"
+            }
+          ],
+          "description": "Ad details. Set when `type` is `ad`."
+        },
+        "ghost_ad": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardGhostItem"
+            }
+          ],
+          "description": "Empty ad slot details. Set when `type` is `ghost_ad`."
+        },
+        "post": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardPostItem"
+            }
+          ],
+          "description": "Launch details. Set when `type` is `post`."
+        },
+        "type": {
+          "description": "Kind of entry: `post` for a launch, `ad` for an ad or `ghost_ad` for an empty ad slot.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.LeaderboardPage": {
+      "properties": {
+        "connection": {
+          "description": "Name of the Product Hunt feed the items come from.",
+          "type": "string"
+        },
+        "day": {
+          "description": "Day of the month of the leaderboard period. Set for daily leaderboards.",
+          "example": 29,
+          "type": "integer"
+        },
+        "end_cursor": {
+          "description": "Cursor that points to the end of this page, as Product Hunt returns it.",
+          "type": "string"
+        },
+        "featured": {
+          "description": "Whether the leaderboard lists featured launches only.",
+          "type": "boolean"
+        },
+        "golden_kitty_years": {
+          "description": "Years that have a Golden Kitty Awards hall of fame entry.",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "has_next_page": {
+          "description": "Whether Product Hunt has more leaderboard items after this page.",
+          "type": "boolean"
+        },
+        "items": {
+          "description": "Leaderboard entries in ranked order. Each one is a launch, an ad or an empty ad slot.",
+          "items": {
+            "$ref": "#/definitions/producthunt.LeaderboardItem"
+          },
+          "type": "array"
+        },
+        "month": {
+          "description": "Month number from the requested date, 1 to 12. Only meaningful for daily and monthly leaderboards.",
+          "example": 1,
+          "type": "integer"
+        },
+        "order": {
+          "description": "Ranking order the leaderboard uses, for example `DAILY_RANK`.",
+          "example": "DAILY_RANK",
+          "type": "string"
+        },
+        "raw_page_info": {
+          "additionalProperties": {},
+          "description": "Pagination details for this page as Product Hunt returns them: `endCursor` and `hasNextPage`.",
+          "type": "object"
+        },
+        "scope": {
+          "description": "Leaderboard period: `daily`, `weekly`, `monthly` or `yearly`.",
+          "example": "daily",
+          "type": "string"
+        },
+        "total_count": {
+          "description": "Number of items returned on this page.",
+          "type": "integer"
+        },
+        "week": {
+          "description": "ISO week number from the requested date. Only meaningful for weekly leaderboards.",
+          "example": 5,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year of the leaderboard period.",
+          "example": 2026,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.LeaderboardPostItem": {
+      "properties": {
+        "comments_count": {
+          "description": "Number of comments on the launch.",
+          "type": "integer"
+        },
+        "created_at": {
+          "description": "ISO 8601 timestamp of when the launch was created.",
+          "type": "string"
+        },
+        "daily_rank": {
+          "description": "Rank on the daily leaderboard. `0` when Product Hunt gives no rank.",
+          "type": "integer"
+        },
+        "disabled_when_scheduled": {
+          "description": "Whether upvoting is disabled while the launch is scheduled.",
+          "type": "boolean"
+        },
+        "embargo_preview_at": {
+          "description": "ISO 8601 timestamp of the embargo preview, when the launch has one.",
+          "type": "string"
+        },
+        "featured_at": {
+          "description": "ISO 8601 timestamp of when Product Hunt featured the launch.",
+          "type": "string"
+        },
+        "friend_voters_count": {
+          "description": "Number of the viewer's friends who upvoted the launch.",
+          "type": "integer"
+        },
+        "has_voted": {
+          "description": "Whether the viewer has upvoted this launch.",
+          "type": "boolean"
+        },
+        "hide_votes_count": {
+          "description": "Whether the maker hides the vote count for this launch.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Product Hunt ID of the launch post.",
+          "type": "string"
+        },
+        "is_subscribed": {
+          "description": "Whether the viewer is subscribed to this launch.",
+          "type": "boolean"
+        },
+        "latest_score": {
+          "description": "Current upvote score of the launch.",
+          "type": "integer"
+        },
+        "launch_day_score": {
+          "description": "Upvote score the launch had on its launch day.",
+          "type": "integer"
+        },
+        "monthly_rank": {
+          "description": "Rank on the monthly leaderboard. `0` when Product Hunt gives no rank.",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Name of the launch as shown on the leaderboard.",
+          "type": "string"
+        },
+        "product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardProductRef"
+            }
+          ],
+          "description": "Product the launch belongs to."
+        },
+        "product_state": {
+          "description": "Product Hunt's state label for the product, for example `default`.",
+          "type": "string"
+        },
+        "randomization_status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardRandomizationStatus"
+            }
+          ],
+          "description": "Whether and when Product Hunt randomizes where this launch appears."
+        },
+        "scheduled_at": {
+          "description": "ISO 8601 timestamp the launch is scheduled for.",
+          "type": "string"
+        },
+        "shortened_url": {
+          "description": "Short Product Hunt link to the launch.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the launch post.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Short tagline of the launch.",
+          "type": "string"
+        },
+        "thumbnail_image_uuid": {
+          "description": "Identifier of the launch thumbnail image on Product Hunt's image host.",
+          "type": "string"
+        },
+        "topics": {
+          "description": "Topics the launch is tagged with.",
+          "items": {
+            "$ref": "#/definitions/producthunt.LeaderboardTopic"
+          },
+          "type": "array"
+        },
+        "updated_at": {
+          "description": "ISO 8601 timestamp of the last update to the launch.",
+          "type": "string"
+        },
+        "weekly_rank": {
+          "description": "Rank on the weekly leaderboard. `0` when Product Hunt gives no rank.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.LeaderboardProductRef": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the product.",
+          "type": "string"
+        },
+        "is_no_longer_online": {
+          "description": "Whether Product Hunt marks the product as no longer online.",
+          "type": "boolean"
+        },
+        "is_subscribed": {
+          "description": "Whether the viewer follows this product.",
+          "type": "boolean"
+        },
+        "is_top_product": {
+          "description": "Whether Product Hunt marks this as a top product.",
+          "type": "boolean"
+        },
+        "logo_uuid": {
+          "description": "Identifier of the product logo on Product Hunt's image host.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the product.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the product. Use it with the product endpoint.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.LeaderboardRandomizationStatus": {
+      "properties": {
+        "active": {
+          "description": "Whether randomization is currently in effect.",
+          "type": "boolean"
+        },
+        "next_transition_at": {
+          "description": "ISO 8601 timestamp of the next change to the randomization state, when there is one.",
+          "type": "string"
+        },
+        "random_day": {
+          "description": "Whether the launch day is randomized.",
+          "type": "boolean"
+        },
+        "randomize_order": {
+          "description": "Whether the order of this launch among others is randomized.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.LeaderboardTopic": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the topic.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Display name of the topic.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the topic.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.Product": {
+      "properties": {
+        "categories": {
+          "description": "Names of the Product Hunt categories the product belongs to.",
+          "example": [
+            "[\"Design\"",
+            "\"Productivity\"]"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "daily_rank": {
+          "description": "Daily leaderboard rank. `0` when Product Hunt shows none.",
+          "example": 1,
+          "type": "integer"
+        },
+        "date_published": {
+          "description": "Time the product was first published on Product Hunt, as an RFC 3339 timestamp.",
+          "example": "2024-07-21T12:34:56Z",
+          "type": "string"
+        },
+        "description": {
+          "description": "Description of the product from its Product Hunt page.",
+          "example": "Chronicle lets designers and developers review every iteration in one place.",
+          "type": "string"
+        },
+        "followers_count": {
+          "description": "Number of Product Hunt users following the product.",
+          "example": 2000,
+          "type": "integer"
+        },
+        "id": {
+          "description": "Product Hunt slug of the product. Use it with the product endpoint.",
+          "example": "chronicle-design",
+          "type": "string"
+        },
+        "monthly_rank": {
+          "description": "Monthly leaderboard rank from the product's awards. `0` when Product Hunt shows none.",
+          "example": 1,
+          "type": "integer"
+        },
+        "name": {
+          "description": "Name of the product.",
+          "example": "Chronicle",
+          "type": "string"
+        },
+        "rating": {
+          "description": "Average review rating on Product Hunt, out of 5.",
+          "example": 4.8,
+          "type": "number"
+        },
+        "review_count": {
+          "description": "Number of reviews the product has on Product Hunt.",
+          "example": 152,
+          "type": "integer"
+        },
+        "similar_products": {
+          "description": "Products Product Hunt lists as alternatives.",
+          "items": {
+            "$ref": "#/definitions/producthunt.SimilarProduct"
+          },
+          "type": "array"
+        },
+        "social_links": {
+          "description": "Links to the product's social and app store pages, sorted alphabetically. Product Hunt's own links are left out.",
+          "example": [
+            "[\"https://twitter.com/chronicle\"",
+            "\"https://github.com/chronicle\"]"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tagline": {
+          "description": "Short tagline of the product.",
+          "example": "Visual version control for teams",
+          "type": "string"
+        },
+        "website": {
+          "description": "Product website address.",
+          "example": "https://chronicle.design",
+          "type": "string"
+        },
+        "weekly_rank": {
+          "description": "Weekly leaderboard rank from the product's awards. `0` when Product Hunt shows none.",
+          "example": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutAd": {
+      "properties": {
+        "channel_kind": {
+          "description": "Placement type of the ad, for example `feed`.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt ID of the ad.",
+          "type": "string"
+        },
+        "large_asset_uuid": {
+          "description": "Identifier of the large ad image on Product Hunt's image host.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name shown on the ad.",
+          "type": "string"
+        },
+        "small_asset_uuid": {
+          "description": "Identifier of the small ad image on Product Hunt's image host.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Kind of ad entry as Product Hunt labels it.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Short tagline shown on the ad.",
+          "type": "string"
+        },
+        "thumbnail_uuid": {
+          "description": "Identifier of the ad thumbnail image on Product Hunt's image host.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Link the ad points to.",
+          "type": "string"
+        },
+        "variation_id": {
+          "description": "Identifier of the ad variation shown.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutDiscussionForum": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the product's discussion forum.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Product Hunt path of the discussion forum.",
+          "type": "string"
+        },
+        "threads": {
+          "description": "Discussion threads returned for the forum.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutDiscussionThread"
+          },
+          "type": "array"
+        },
+        "total_count": {
+          "description": "Total number of discussion threads in the forum.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutDiscussionThread": {
+      "properties": {
+        "commentable_id": {
+          "description": "Product Hunt ID used for comments on the thread.",
+          "type": "string"
+        },
+        "comments_count": {
+          "description": "Number of comments on the thread.",
+          "type": "integer"
+        },
+        "created_at": {
+          "description": "ISO 8601 timestamp of when the thread was created.",
+          "type": "string"
+        },
+        "description_preview": {
+          "description": "Short preview of the thread's opening text.",
+          "type": "string"
+        },
+        "forum": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutForumRef"
+            }
+          ],
+          "description": "Forum the thread belongs to."
+        },
+        "has_voted": {
+          "description": "Whether the viewer has upvoted the thread.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Product Hunt ID of the thread.",
+          "type": "string"
+        },
+        "is_featured": {
+          "description": "Whether Product Hunt features the thread.",
+          "type": "boolean"
+        },
+        "is_pinned": {
+          "description": "Whether the thread is pinned in the forum.",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "Product Hunt path of the thread.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the thread.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Title of the thread.",
+          "type": "string"
+        },
+        "user": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryUser"
+            }
+          ],
+          "description": "Member who started the thread."
+        },
+        "votes_count": {
+          "description": "Number of upvotes on the thread.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutForumRef": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the forum.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Product Hunt path of the forum.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the forum.",
+          "type": "string"
+        },
+        "subject": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutForumSubject"
+            }
+          ],
+          "description": "Product the forum is about."
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutForumSubject": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the product the forum is about.",
+          "type": "string"
+        },
+        "is_no_longer_online": {
+          "description": "Whether Product Hunt marks the product as no longer online.",
+          "type": "boolean"
+        },
+        "logo_uuid": {
+          "description": "Identifier of the product logo on Product Hunt's image host.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the product the forum is about.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutGhostAd": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the ad entry.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Kind of entry as Product Hunt labels it, for example `Ghost`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutLatestLaunch": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the latest launch.",
+          "type": "string"
+        },
+        "is_maker": {
+          "description": "Whether the viewer is a maker of this launch.",
+          "type": "boolean"
+        },
+        "launch_number": {
+          "description": "Sequence number of this launch among the product's launches.",
+          "type": "integer"
+        },
+        "launched_this_week": {
+          "description": "Whether the product launched this week.",
+          "type": "boolean"
+        },
+        "launching_today": {
+          "description": "Whether the product is launching today.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Name of the latest launch.",
+          "type": "string"
+        },
+        "product_state": {
+          "description": "Product Hunt's state label for the product, for example `default`.",
+          "type": "string"
+        },
+        "scheduled_at": {
+          "description": "ISO 8601 timestamp the launch is scheduled for.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the latest launch.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Short tagline of the latest launch.",
+          "type": "string"
+        },
+        "thumbnail_image_uuid": {
+          "description": "Identifier of the launch thumbnail image on Product Hunt's image host.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutLaunch": {
+      "properties": {
+        "ad1": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutGhostAd"
+            }
+          ],
+          "description": "First ad slot shown next to the launch."
+        },
+        "ad2": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutGhostAd"
+            }
+          ],
+          "description": "Second ad entry attached to the launch."
+        },
+        "badges": {
+          "description": "Badges the launch has earned, such as leaderboard awards.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryListBadge"
+          },
+          "type": "array"
+        },
+        "can_deputy_manage": {
+          "description": "Whether the viewer can manage the launch as a deputy.",
+          "type": "boolean"
+        },
+        "can_manage": {
+          "description": "Whether the viewer can manage the launch.",
+          "type": "boolean"
+        },
+        "comments_count": {
+          "description": "Number of comments on the launch.",
+          "type": "integer"
+        },
+        "created_at": {
+          "description": "ISO 8601 timestamp of when the launch was created.",
+          "type": "string"
+        },
+        "daily_rank": {
+          "description": "Rank on the daily leaderboard. `0` when Product Hunt gives no rank.",
+          "type": "integer"
+        },
+        "description": {
+          "description": "Description of the launch written by the maker.",
+          "type": "string"
+        },
+        "detailed_reviews": {
+          "description": "Detailed reviews and shoutouts for the launch.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutShoutout"
+          },
+          "type": "array"
+        },
+        "disabled_when_scheduled": {
+          "description": "Whether upvoting is disabled while the launch is scheduled.",
+          "type": "boolean"
+        },
+        "embargo_preview_at": {
+          "description": "ISO 8601 timestamp of the embargo preview, when the launch has one.",
+          "type": "string"
+        },
+        "featured": {
+          "description": "Whether Product Hunt featured the launch.",
+          "type": "boolean"
+        },
+        "featured_at": {
+          "description": "ISO 8601 timestamp of when Product Hunt featured the launch.",
+          "type": "string"
+        },
+        "has_voted": {
+          "description": "Whether the viewer has upvoted this launch.",
+          "type": "boolean"
+        },
+        "hide_votes_count": {
+          "description": "Whether the maker hides the vote count for this launch.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Product Hunt ID of the launch.",
+          "type": "string"
+        },
+        "is_archived": {
+          "description": "Whether the launch is archived.",
+          "type": "boolean"
+        },
+        "is_available": {
+          "description": "Whether Product Hunt marks the launch as available.",
+          "type": "boolean"
+        },
+        "is_hunter": {
+          "description": "Whether the viewer is the hunter who posted this launch.",
+          "type": "boolean"
+        },
+        "is_maker": {
+          "description": "Whether the viewer is a maker of this launch.",
+          "type": "boolean"
+        },
+        "is_top_launch": {
+          "description": "Whether Product Hunt marks this as a top launch.",
+          "type": "boolean"
+        },
+        "latest_score": {
+          "description": "Current upvote score of the launch.",
+          "type": "integer"
+        },
+        "launch_day_score": {
+          "description": "Upvote score the launch had on its launch day.",
+          "type": "integer"
+        },
+        "launch_number": {
+          "description": "Sequence number of this launch among the product's launches.",
+          "type": "integer"
+        },
+        "launch_state": {
+          "description": "Launch state as Product Hunt labels it, for example `featured`.",
+          "type": "string"
+        },
+        "launched_this_week": {
+          "description": "Whether the launch happened this week.",
+          "type": "boolean"
+        },
+        "launching_today": {
+          "description": "Whether the product is launching today.",
+          "type": "boolean"
+        },
+        "links": {
+          "description": "Download or visit links listed on the launch, one per store or website.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutLink"
+          },
+          "type": "array"
+        },
+        "makers": {
+          "description": "Makers credited on the launch.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutUser"
+          },
+          "type": "array"
+        },
+        "media": {
+          "description": "Images and videos attached to the launch.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutMedia"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutMeta"
+            }
+          ],
+          "description": "Page metadata for the launch."
+        },
+        "moderation_reason": {
+          "description": "Reason Product Hunt gives when the launch was moderated.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the launch.",
+          "type": "string"
+        },
+        "pricing_type": {
+          "description": "Pricing model of the product as Product Hunt lists it, for example `free`.",
+          "type": "string"
+        },
+        "primary_link": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutPrimaryLink"
+            }
+          ],
+          "description": "Main link of the launch."
+        },
+        "product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutLaunchProduct"
+            }
+          ],
+          "description": "Product the launch belongs to."
+        },
+        "product_state": {
+          "description": "Product Hunt's state label for the product, for example `default`.",
+          "type": "string"
+        },
+        "promo": {
+          "additionalProperties": {},
+          "description": "Promotion attached to the launch, as Product Hunt returns it.",
+          "type": "object"
+        },
+        "redirect_to_product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardProductRef"
+            }
+          ],
+          "description": "Product the launch page redirects to, when it redirects."
+        },
+        "scheduled_at": {
+          "description": "ISO 8601 timestamp the launch is scheduled for.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the launch.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Short tagline of the launch.",
+          "type": "string"
+        },
+        "thumbnail_image_uuid": {
+          "description": "Identifier of the launch thumbnail image on Product Hunt's image host.",
+          "type": "string"
+        },
+        "topics": {
+          "description": "Topics the launch is tagged with.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryRef"
+          },
+          "type": "array"
+        },
+        "trashed_at": {
+          "description": "ISO 8601 timestamp of when the launch was trashed, when it was.",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "ISO 8601 timestamp of the last update to the launch.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Product Hunt link to the launch.",
+          "type": "string"
+        },
+        "user": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutUser"
+            }
+          ],
+          "description": "Member who posted the launch."
+        },
+        "weekly_rank": {
+          "description": "Rank on the weekly leaderboard. `0` when Product Hunt gives no rank.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutLaunchFlags": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the latest launch.",
+          "type": "string"
+        },
+        "launched_this_week": {
+          "description": "Whether the product launched this week.",
+          "type": "boolean"
+        },
+        "launching_today": {
+          "description": "Whether the product is launching today.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutLaunchProduct": {
+      "properties": {
+        "can_claim": {
+          "description": "Whether the viewer can claim the product page.",
+          "type": "boolean"
+        },
+        "can_edit": {
+          "description": "Whether the viewer can edit the product page.",
+          "type": "boolean"
+        },
+        "clean_url": {
+          "description": "Product website address without tracking parameters.",
+          "type": "string"
+        },
+        "detailed_review": {
+          "additionalProperties": {},
+          "description": "Detailed review summary of the product, as Product Hunt returns it.",
+          "type": "object"
+        },
+        "first_launch": {
+          "description": "Whether this is the product's first launch.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Product Hunt ID of the product.",
+          "type": "string"
+        },
+        "is_claimed": {
+          "description": "Whether a team has claimed the product page.",
+          "type": "boolean"
+        },
+        "is_no_longer_online": {
+          "description": "Whether Product Hunt marks the product as no longer online.",
+          "type": "boolean"
+        },
+        "is_subscribed": {
+          "description": "Whether the viewer follows this product.",
+          "type": "boolean"
+        },
+        "is_top_product": {
+          "description": "Whether Product Hunt marks this as a top product.",
+          "type": "boolean"
+        },
+        "is_viewer_team_member": {
+          "additionalProperties": {},
+          "description": "Whether the viewer is on the product's team, as Product Hunt returns it.",
+          "type": "object"
+        },
+        "latest_launch": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutLaunchFlags"
+            }
+          ],
+          "description": "Flags describing the product's latest launch."
+        },
+        "logo_uuid": {
+          "description": "Identifier of the product logo on Product Hunt's image host.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the product.",
+          "type": "string"
+        },
+        "posts_count": {
+          "description": "Number of launch posts the product has.",
+          "type": "integer"
+        },
+        "pro_con_tags": {
+          "description": "Pro and con tags reviewers have attached to the product.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductDetailedReviewTag"
+          },
+          "type": "array"
+        },
+        "review_questions": {
+          "description": "Questions Product Hunt asks reviewers of the product.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutReviewQuestion"
+          },
+          "type": "array"
+        },
+        "reviews_rating": {
+          "description": "Average review rating on Product Hunt.",
+          "type": "number"
+        },
+        "slug": {
+          "description": "URL slug of the product. Use it with the product endpoint.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Short tagline of the product.",
+          "type": "string"
+        },
+        "twitter_url": {
+          "description": "Link to the product's Twitter or X profile.",
+          "type": "string"
+        },
+        "viewer_pending_team_request": {
+          "additionalProperties": {},
+          "description": "The viewer's pending request to join the product's team, as Product Hunt returns it.",
+          "type": "object"
+        },
+        "website_domain": {
+          "description": "Domain name of the product website.",
+          "type": "string"
+        },
+        "website_url": {
+          "description": "Product website address.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutLink": {
+      "properties": {
+        "devices": {
+          "description": "Devices the linked app supports.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Product Hunt ID of the link.",
+          "type": "string"
+        },
+        "redirect_path": {
+          "description": "Product Hunt redirect path that leads to the link target.",
+          "type": "string"
+        },
+        "store_name": {
+          "description": "Name of the app store the link points to, when it points to one.",
+          "type": "string"
+        },
+        "website_name": {
+          "description": "Name of the website the link points to.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutMedia": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the media item.",
+          "type": "string"
+        },
+        "image_uuid": {
+          "description": "Identifier of the image on Product Hunt's image host.",
+          "type": "string"
+        },
+        "interactive_demo_id": {
+          "description": "Identifier of the interactive demo, when the media is one.",
+          "type": "string"
+        },
+        "interactive_demo_type": {
+          "description": "Type of the interactive demo, when the media is one.",
+          "type": "string"
+        },
+        "media_type": {
+          "description": "Type of media, for example `image`.",
+          "type": "string"
+        },
+        "original_height": {
+          "description": "Height of the original image in pixels.",
+          "type": "integer"
+        },
+        "original_width": {
+          "description": "Width of the original image in pixels.",
+          "type": "integer"
+        },
+        "platform": {
+          "description": "Video platform hosting the media, when it is a video.",
+          "type": "string"
+        },
+        "thumbnail_height": {
+          "description": "Height of the media thumbnail. 0 when not provided.",
+          "type": "integer"
+        },
+        "thumbnail_width": {
+          "description": "Width of the media thumbnail. 0 when not provided.",
+          "type": "integer"
+        },
+        "url": {
+          "description": "Link to the media item, for example a video link.",
+          "type": "string"
+        },
+        "video_id": {
+          "description": "Video identifier on the hosting platform, when the media is a video.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutMentionedProduct": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the product.",
+          "type": "string"
+        },
+        "is_no_longer_online": {
+          "description": "Whether Product Hunt marks the product as no longer online.",
+          "type": "boolean"
+        },
+        "logo_uuid": {
+          "description": "Identifier of the product logo on Product Hunt's image host.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the product.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Product Hunt path of the product page.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the product. Use it with the product endpoint.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Short tagline of the product.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutMeta": {
+      "properties": {
+        "title": {
+          "description": "Page title of the launch.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutPage": {
+      "properties": {
+        "ad": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutAd"
+            }
+          ],
+          "description": "Ad shown on the page."
+        },
+        "launch": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutLaunch"
+            }
+          ],
+          "description": "Launch the page highlights, when the layout variant has one."
+        },
+        "page_variant_typename": {
+          "description": "Layout variant Product Hunt uses for the product page, for example `ProductPageVariantHighlightedLaunch`.",
+          "type": "string"
+        },
+        "product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutProduct"
+            }
+          ],
+          "description": "Product details from the about page."
+        },
+        "product_id": {
+          "description": "Product Hunt ID of the product.",
+          "type": "string"
+        },
+        "viewer": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutViewer"
+            }
+          ],
+          "description": "Details about the viewer's relationship to the product."
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutPageVariant": {
+      "properties": {
+        "launch_id": {
+          "description": "Product Hunt ID of the launch the page variant highlights.",
+          "type": "string"
+        },
+        "typename": {
+          "description": "Layout variant Product Hunt uses for the product page.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutPost": {
+      "properties": {
+        "badges": {
+          "description": "Badges the launch has earned, such as leaderboard awards.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryListBadge"
+          },
+          "type": "array"
+        },
+        "comments_count": {
+          "description": "Number of comments on the launch.",
+          "type": "integer"
+        },
+        "created_at": {
+          "description": "ISO 8601 timestamp of when the launch was created.",
+          "type": "string"
+        },
+        "daily_rank": {
+          "description": "Rank on the daily leaderboard. `0` when Product Hunt gives no rank.",
+          "type": "integer"
+        },
+        "disabled_when_scheduled": {
+          "description": "Whether upvoting is disabled while the launch is scheduled.",
+          "type": "boolean"
+        },
+        "embargo_preview_at": {
+          "description": "ISO 8601 timestamp of the embargo preview, when the launch has one.",
+          "type": "string"
+        },
+        "featured_at": {
+          "description": "ISO 8601 timestamp of when Product Hunt featured the launch.",
+          "type": "string"
+        },
+        "has_voted": {
+          "description": "Whether the viewer has upvoted this launch.",
+          "type": "boolean"
+        },
+        "hide_votes_count": {
+          "description": "Whether the maker hides the vote count for this launch.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Product Hunt ID of the launch post.",
+          "type": "string"
+        },
+        "latest_score": {
+          "description": "Current upvote score of the launch.",
+          "type": "integer"
+        },
+        "launch_day_score": {
+          "description": "Upvote score the launch had on its launch day.",
+          "type": "integer"
+        },
+        "monthly_rank": {
+          "description": "Rank on the monthly leaderboard. `0` when Product Hunt gives no rank.",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Name of the launch.",
+          "type": "string"
+        },
+        "product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardProductRef"
+            }
+          ],
+          "description": "Product the launch belongs to."
+        },
+        "product_state": {
+          "description": "Product Hunt's state label for the product, for example `default`.",
+          "type": "string"
+        },
+        "randomization_status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardRandomizationStatus"
+            }
+          ],
+          "description": "Whether and when Product Hunt randomizes where this launch appears."
+        },
+        "redirect_to_product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.LeaderboardProductRef"
+            }
+          ],
+          "description": "Product the launch redirects to, when it redirects."
+        },
+        "shortened_url": {
+          "description": "Short Product Hunt link to the launch.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the launch post.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Short tagline of the launch.",
+          "type": "string"
+        },
+        "thumbnail_image_uuid": {
+          "description": "Identifier of the launch thumbnail image on Product Hunt's image host.",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "ISO 8601 timestamp of the last update to the launch.",
+          "type": "string"
+        },
+        "weekly_rank": {
+          "description": "Rank on the weekly leaderboard. `0` when Product Hunt gives no rank.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutPrimaryLink": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the link.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Main link of the launch.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutProduct": {
+      "properties": {
+        "badges": {
+          "description": "Badges the product has earned, such as leaderboard awards.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryListBadge"
+          },
+          "type": "array"
+        },
+        "detailed_review": {
+          "additionalProperties": {},
+          "description": "Detailed review summary of the product, as Product Hunt returns it.",
+          "type": "object"
+        },
+        "discussion_forum": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutDiscussionForum"
+            }
+          ],
+          "description": "Discussion forum of the product."
+        },
+        "followers_count": {
+          "description": "Number of Product Hunt users following the product.",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Product Hunt ID of the product.",
+          "type": "string"
+        },
+        "is_no_longer_online": {
+          "description": "Whether Product Hunt marks the product as no longer online.",
+          "type": "boolean"
+        },
+        "is_subscribed": {
+          "description": "Whether the viewer follows this product.",
+          "type": "boolean"
+        },
+        "latest_launch": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutLatestLaunch"
+            }
+          ],
+          "description": "Most recent launch of the product."
+        },
+        "logo_uuid": {
+          "description": "Identifier of the product logo on Product Hunt's image host.",
+          "type": "string"
+        },
+        "media": {
+          "description": "Images and videos on the product page.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutMedia"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Name of the product.",
+          "type": "string"
+        },
+        "page_variant": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutPageVariant"
+            }
+          ],
+          "description": "Layout variant Product Hunt uses for the product page."
+        },
+        "posts": {
+          "description": "Launch posts of the product.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutPost"
+          },
+          "type": "array"
+        },
+        "posts_count": {
+          "description": "Number of launch posts the product has.",
+          "type": "integer"
+        },
+        "pro_con_tags": {
+          "description": "Pro and con tags reviewers have attached to the product.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductDetailedReviewTag"
+          },
+          "type": "array"
+        },
+        "review_questions": {
+          "description": "Questions Product Hunt asks reviewers of the product.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutReviewQuestion"
+          },
+          "type": "array"
+        },
+        "reviews_rating": {
+          "description": "Average review rating on Product Hunt.",
+          "type": "number"
+        },
+        "screenshots": {
+          "description": "Screenshots shown on the product page.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutScreenshot"
+          },
+          "type": "array"
+        },
+        "slug": {
+          "description": "URL slug of the product. Use it with the product endpoint.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Short tagline of the product.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Product Hunt link to the product page.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutReviewQuestion": {
+      "properties": {
+        "category": {
+          "description": "Review category the question belongs to, for example `Adoption`.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt ID of the question.",
+          "type": "string"
+        },
+        "question": {
+          "description": "Text of the question reviewers are asked.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutScreenshot": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt ID of the screenshot.",
+          "type": "string"
+        },
+        "image_uuid": {
+          "description": "Identifier of the image on Product Hunt's image host.",
+          "type": "string"
+        },
+        "media_type": {
+          "description": "Type of media, for example `image`.",
+          "type": "string"
+        },
+        "original_height": {
+          "description": "Height of the original screenshot in pixels.",
+          "type": "integer"
+        },
+        "original_width": {
+          "description": "Width of the original screenshot in pixels.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutShoutout": {
+      "properties": {
+        "alternative_products": {
+          "description": "Products the reviewer names as alternatives.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutMentionedProduct"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Product Hunt ID of the shoutout.",
+          "type": "string"
+        },
+        "product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAboutMentionedProduct"
+            }
+          ],
+          "description": "Product the shoutout is about."
+        },
+        "shoutout_note": {
+          "description": "Text of the shoutout written by the reviewer.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutUser": {
+      "properties": {
+        "avatar_url": {
+          "description": "Link to the member's profile picture.",
+          "type": "string"
+        },
+        "headline": {
+          "description": "Member's profile headline.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt ID of the member.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Member's display name.",
+          "type": "string"
+        },
+        "username": {
+          "description": "Member's Product Hunt username.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAboutViewer": {
+      "properties": {
+        "is_featured_post_maker": {
+          "description": "Whether the viewer is a maker of a featured post.",
+          "type": "boolean"
+        },
+        "recent_launch": {
+          "additionalProperties": {},
+          "description": "The viewer's most recent launch, as Product Hunt returns it.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAlternativeBadge": {
+      "properties": {
+        "date": {
+          "description": "Date the badge was awarded.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt ID of the badge.",
+          "type": "string"
+        },
+        "period": {
+          "description": "Leaderboard period of the badge, for example `daily` or `weekly`.",
+          "type": "string"
+        },
+        "position": {
+          "description": "Leaderboard position the badge was awarded for.",
+          "type": "integer"
+        },
+        "post_name": {
+          "description": "Name of the launch post the badge was awarded for.",
+          "type": "string"
+        },
+        "post_slug": {
+          "description": "URL slug of the launch post the badge was awarded for.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAlternativeDiscussion": {
+      "properties": {
+        "comments_count": {
+          "description": "Number of comments on the discussion.",
+          "type": "integer"
+        },
+        "created_at": {
+          "description": "ISO 8601 timestamp of when the discussion was created.",
+          "type": "string"
+        },
+        "description_preview": {
+          "description": "Short preview of the discussion's opening text.",
+          "type": "string"
+        },
+        "has_voted": {
+          "description": "Whether the viewer has upvoted the discussion.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Product Hunt ID of the discussion.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Product Hunt path of the discussion.",
+          "type": "string"
+        },
+        "pinned": {
+          "description": "Whether the discussion is pinned.",
+          "type": "boolean"
+        },
+        "primary_forum": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAlternativeDiscussionForum"
+            }
+          ],
+          "description": "Main forum the discussion belongs to."
+        },
+        "slug": {
+          "description": "URL slug of the discussion.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Title of the discussion.",
+          "type": "string"
+        },
+        "user": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAlternativeDiscussionUser"
+            }
+          ],
+          "description": "Member who started the discussion."
+        },
+        "votes_count": {
+          "description": "Number of upvotes on the discussion.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAlternativeDiscussionForum": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt id of the discussion forum.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the discussion forum.",
+          "type": "string"
+        },
+        "subject_id": {
+          "description": "Product Hunt id of the product the forum belongs to.",
+          "type": "string"
+        },
+        "subject_name": {
+          "description": "Name of the product the forum belongs to.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAlternativeDiscussionUser": {
+      "properties": {
+        "avatar_url": {
+          "description": "URL of the user's profile picture.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt id of the user who started the discussion.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Display name of the user.",
+          "type": "string"
+        },
+        "username": {
+          "description": "Product Hunt username of the user.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAlternativeItem": {
+      "properties": {
+        "category_score": {
+          "type": "number"
+        },
+        "category_weight": {
+          "type": "number"
+        },
+        "combined_score": {
+          "type": "number"
+        },
+        "embedding_score": {
+          "type": "number"
+        },
+        "embedding_weight": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "product": {
+          "$ref": "#/definitions/producthunt.ProductAlternativeProduct"
+        },
+        "rating_score": {
+          "type": "number"
+        },
+        "rating_weight": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAlternativeProduct": {
+      "properties": {
+        "badges": {
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAlternativeBadge"
+          },
+          "type": "array"
+        },
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "followers_count": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "is_subscribed": {
+          "type": "boolean"
+        },
+        "is_top_product": {
+          "type": "boolean"
+        },
+        "logo_uuid": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "reviews_count": {
+          "type": "integer"
+        },
+        "reviews_rating": {
+          "type": "number"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "structured_data": {
+          "$ref": "#/definitions/producthunt.ProductAlternativeStructuredData"
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAlternativeStructuredData": {
+      "properties": {
+        "application_category": {
+          "description": "Schema.org application category of the product.",
+          "type": "string"
+        },
+        "context": {
+          "description": "Schema.org context URL of the product's structured data block.",
+          "type": "string"
+        },
+        "date_modified": {
+          "description": "Date the product page was last modified.",
+          "type": "string"
+        },
+        "date_published": {
+          "description": "Date the product was published on Product Hunt.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Product description as given in its structured data.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Identifier of the product in its structured data block.",
+          "type": "string"
+        },
+        "image": {
+          "description": "URL of the product's main image.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Product name as given in its structured data.",
+          "type": "string"
+        },
+        "operating_system": {
+          "description": "Operating systems the product runs on, as listed in its structured data.",
+          "type": "string"
+        },
+        "screenshot": {
+          "description": "URLs of the product's screenshots.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "url": {
+          "description": "Product Hunt page URL of the product.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAlternativeTag": {
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductAlternativesPage": {
+      "properties": {
+        "alternative_tags": {
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAlternativeTag"
+          },
+          "type": "array"
+        },
+        "alternatives_markdown_description": {
+          "type": "string"
+        },
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "discussions": {
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAlternativeDiscussion"
+          },
+          "type": "array"
+        },
+        "discussions_has_next_page": {
+          "type": "boolean"
+        },
+        "end_cursor": {
+          "example": "MTA",
+          "type": "string"
+        },
+        "followers_count": {
+          "example": 577,
+          "type": "integer"
+        },
+        "has_next_page": {
+          "example": true,
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAlternativeItem"
+          },
+          "type": "array"
+        },
+        "name": {
+          "example": "Clico",
+          "type": "string"
+        },
+        "product_id": {
+          "example": "1191613",
+          "type": "string"
+        },
+        "slug": {
+          "example": "clico",
+          "type": "string"
+        },
+        "total_count": {
+          "example": 50,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryAd": {
+      "properties": {
+        "channel_kind": {
+          "description": "Placement of the ad, for example `feed`.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt id of the ad.",
+          "type": "string"
+        },
+        "large_asset_uuid": {
+          "description": "Identifier of the ad's large image asset.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the advertised product.",
+          "type": "string"
+        },
+        "post": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryAdPost"
+            }
+          ],
+          "description": "Launch post of the advertised product."
+        },
+        "small_asset_uuid": {
+          "description": "Identifier of the ad's small image asset.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Kind of Product Hunt item the ad is placed on, for example `Channel`.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Short tagline shown on the ad.",
+          "type": "string"
+        },
+        "thumbnail_uuid": {
+          "description": "Identifier of the ad's thumbnail image file.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Path of the ad's link on Product Hunt.",
+          "type": "string"
+        },
+        "variation_id": {
+          "description": "Identifier of the ad variation shown.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryAdComment": {
+      "properties": {
+        "body_text": {
+          "description": "Plain-text body of the comment.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt id of the comment.",
+          "type": "string"
+        },
+        "is_pinned": {
+          "description": "Whether the comment is pinned on the launch.",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "Path of the comment on Product Hunt.",
+          "type": "string"
+        },
+        "subject_id": {
+          "description": "Product Hunt id of the launch post the comment is on.",
+          "type": "string"
+        },
+        "user": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryUser"
+            }
+          ],
+          "description": "Author of the comment."
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryAdPost": {
+      "properties": {
+        "comments_count": {
+          "description": "Number of comments on the launch post.",
+          "type": "integer"
+        },
+        "created_at": {
+          "description": "Time the launch post was created, in ISO 8601 with a UTC offset.",
+          "type": "string"
+        },
+        "disabled_when_scheduled": {
+          "description": "Whether the post is disabled while its launch is still scheduled.",
+          "type": "boolean"
+        },
+        "embargo_preview_at": {
+          "description": "Time the launch post becomes visible as an embargo preview. Omitted when not set.",
+          "type": "string"
+        },
+        "featured_at": {
+          "description": "Time the launch post was featured, in ISO 8601 with a UTC offset.",
+          "type": "string"
+        },
+        "featured_comment": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryAdComment"
+            }
+          ],
+          "description": "Comment featured on the launch post."
+        },
+        "has_voted": {
+          "description": "Whether the requesting viewer has upvoted the launch post.",
+          "type": "boolean"
+        },
+        "hide_votes_count": {
+          "description": "Whether Product Hunt hides the vote count for this post.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Product Hunt id of the launch post.",
+          "type": "string"
+        },
+        "latest_score": {
+          "description": "Latest vote score of the launch post.",
+          "type": "integer"
+        },
+        "launch_day_score": {
+          "description": "Vote score of the launch post on its launch day.",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Name of the launch post.",
+          "type": "string"
+        },
+        "product_id": {
+          "description": "Product Hunt id of the product the post belongs to.",
+          "type": "string"
+        },
+        "product_slug": {
+          "description": "URL slug of the product the post belongs to.",
+          "type": "string"
+        },
+        "product_subscribed": {
+          "description": "Whether the requesting viewer follows the product.",
+          "type": "boolean"
+        },
+        "randomization_status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryRandomizationStatus"
+            }
+          ],
+          "description": "Whether the post currently has randomized ordering in listings, and when that changes."
+        },
+        "slug": {
+          "description": "URL slug of the launch post.",
+          "type": "string"
+        },
+        "topics": {
+          "description": "Topics the launch post is filed under.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryTopic"
+          },
+          "type": "array"
+        },
+        "updated_at": {
+          "description": "Time the launch post was last updated, in ISO 8601 with a UTC offset.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryAnswer": {
+      "properties": {
+        "body": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryMarkdown"
+            }
+          ],
+          "description": "Text of the answer."
+        },
+        "id": {
+          "description": "Product Hunt id of the answer.",
+          "type": "string"
+        },
+        "sources": {
+          "description": "Product Hunt items the answer is based on.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategorySource"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryFounderPost": {
+      "properties": {
+        "badges": {
+          "description": "Badges the launch post has earned.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryListBadge"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Product Hunt id of the launch post.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the launch post.",
+          "type": "string"
+        },
+        "product_id": {
+          "description": "Product Hunt id of the product the post belongs to.",
+          "type": "string"
+        },
+        "product_slug": {
+          "description": "URL slug of the product the post belongs to.",
+          "type": "string"
+        },
+        "product_state": {
+          "description": "State of the product on Product Hunt, for example `default`.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the launch post.",
+          "type": "string"
+        },
+        "thumbnail_image_uuid": {
+          "description": "Identifier of the launch post's thumbnail image file.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryFounderShoutout": {
+      "properties": {
+        "from_post": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryFounderPost"
+            }
+          ],
+          "description": "Launch post of the founder who gave the shoutout."
+        },
+        "id": {
+          "description": "Product Hunt id of the shoutout.",
+          "type": "string"
+        },
+        "product_id": {
+          "description": "Product Hunt id of the product that received the shoutout.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryHeroProduct": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt id of the product.",
+          "type": "string"
+        },
+        "is_no_longer_online": {
+          "description": "Whether Product Hunt marks the product as no longer online.",
+          "type": "boolean"
+        },
+        "logo_uuid": {
+          "description": "Identifier of the product's logo image file.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the product as shown on Product Hunt.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryLatestLaunch": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt id of the product's latest launch.",
+          "type": "string"
+        },
+        "scheduled_at": {
+          "description": "Time the latest launch was scheduled for, in ISO 8601 with a UTC offset.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryListBadge": {
+      "properties": {
+        "category": {
+          "description": "Award category of the badge, for example `Product of the Year`. Omitted for daily and weekly badges.",
+          "type": "string"
+        },
+        "date": {
+          "description": "Date the badge refers to.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt id of the badge.",
+          "type": "string"
+        },
+        "period": {
+          "description": "Period the badge covers, for example `daily` or `weekly`.",
+          "type": "string"
+        },
+        "position": {
+          "description": "Rank the product placed at for this badge.",
+          "type": "integer"
+        },
+        "post_id": {
+          "description": "Product Hunt id of the launch post the badge was earned on.",
+          "type": "string"
+        },
+        "post_name": {
+          "description": "Name of the launch post the badge was earned on.",
+          "type": "string"
+        },
+        "post_slug": {
+          "description": "URL slug of the launch post the badge was earned on.",
+          "type": "string"
+        },
+        "year": {
+          "description": "Year of the award the badge belongs to.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryListProduct": {
+      "properties": {
+        "badges": {
+          "description": "Badges the product has earned on Product Hunt.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryListBadge"
+          },
+          "type": "array"
+        },
+        "categories": {
+          "description": "Product Hunt categories the product is listed in.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryRef"
+          },
+          "type": "array"
+        },
+        "detailed_reviews_count": {
+          "description": "Number of detailed reviews the product has.",
+          "type": "integer"
+        },
+        "followers_count": {
+          "description": "Number of Product Hunt users following the product.",
+          "type": "integer"
+        },
+        "founder_reviews_count": {
+          "description": "Number of reviews written by the product's founders.",
+          "type": "integer"
+        },
+        "founder_shoutouts": {
+          "description": "Shoutouts the product received from other founders.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryFounderShoutout"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Product Hunt id of the product.",
+          "type": "string"
+        },
+        "is_no_longer_online": {
+          "description": "Whether Product Hunt marks the product as no longer online.",
+          "type": "boolean"
+        },
+        "is_subscribed": {
+          "description": "Whether the requesting viewer follows the product.",
+          "type": "boolean"
+        },
+        "is_top_product": {
+          "description": "Whether Product Hunt flags the product as a top product.",
+          "type": "boolean"
+        },
+        "latest_launch": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryLatestLaunch"
+            }
+          ],
+          "description": "Most recent launch of the product."
+        },
+        "logo_uuid": {
+          "description": "Identifier of the product's logo image file.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the product as shown on Product Hunt.",
+          "type": "string"
+        },
+        "posts_count": {
+          "description": "Number of launch posts the product has.",
+          "type": "integer"
+        },
+        "reviews_count": {
+          "description": "Number of reviews the product has.",
+          "type": "integer"
+        },
+        "reviews_rating": {
+          "description": "Average review rating of the product.",
+          "type": "number"
+        },
+        "slug": {
+          "description": "URL slug of the product on Product Hunt.",
+          "type": "string"
+        },
+        "structured_data": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductAlternativeStructuredData"
+            }
+          ],
+          "description": "Schema.org structured data Product Hunt publishes for the product."
+        },
+        "tagline": {
+          "description": "Short tagline of the product.",
+          "type": "string"
+        },
+        "tags": {
+          "description": "Tags describing the product.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryMarkdown": {
+      "properties": {
+        "markdown": {
+          "description": "Text in Markdown format.",
+          "type": "string"
+        },
+        "text": {
+          "description": "Same text as plain text.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryPage": {
+      "properties": {
+        "description": {
+          "description": "Description of the category.",
+          "type": "string"
+        },
+        "discussions": {
+          "description": "Community discussions related to the category.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAlternativeDiscussion"
+          },
+          "type": "array"
+        },
+        "discussions_has_next_page": {
+          "description": "Whether more discussions exist beyond those returned.",
+          "type": "boolean"
+        },
+        "expandable_html": {
+          "description": "HTML of the category's expandable description section. Omitted when the category has none.",
+          "type": "string"
+        },
+        "hero_products": {
+          "description": "Featured products shown at the top of the category page.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryHeroProduct"
+          },
+          "type": "array"
+        },
+        "hero_products_count": {
+          "description": "Total number of featured products in the category.",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Product Hunt id of the category.",
+          "type": "string"
+        },
+        "last_updated_at": {
+          "description": "Time the category page was last updated, in ISO 8601 with a UTC offset.",
+          "type": "string"
+        },
+        "meta_title": {
+          "description": "Page title Product Hunt uses for the category.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the category as shown on Product Hunt.",
+          "type": "string"
+        },
+        "parent": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryParent"
+            }
+          ],
+          "description": "Parent category, with its other sub-categories."
+        },
+        "path": {
+          "description": "Path of the category page on Product Hunt.",
+          "example": "/categories/vibe-coding",
+          "type": "string"
+        },
+        "questions": {
+          "description": "Questions asked about the category, each with its top answer.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryQuestion"
+          },
+          "type": "array"
+        },
+        "raw_relevant_reviews": {
+          "description": "Reviews Product Hunt shows as relevant to the category, as Product Hunt returns them.",
+          "items": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "recent_launches_count": {
+          "description": "Number of recent launches in the category.",
+          "type": "integer"
+        },
+        "recent_summary": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryRecentSummary"
+            }
+          ],
+          "description": "Summary of recent launches in the category with the products it covers."
+        },
+        "reviews_count": {
+          "description": "Number of reviews across the category's products.",
+          "type": "integer"
+        },
+        "slug": {
+          "description": "URL slug of the category.",
+          "example": "vibe-coding",
+          "type": "string"
+        },
+        "sub_categories": {
+          "description": "Sub-categories of this category.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryRef"
+          },
+          "type": "array"
+        },
+        "targeted_ad": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryAd"
+            }
+          ],
+          "description": "Sponsored placement shown on the category page. Omitted when there is none."
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryParent": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt id of the parent category.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the parent category.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Path of the parent category page on Product Hunt.",
+          "type": "string"
+        },
+        "sub_categories": {
+          "description": "Sub-categories of the parent category, including this one.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryRef"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryProductsPage": {
+      "properties": {
+        "ai_summary": {
+          "type": "string"
+        },
+        "category_tags": {
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAlternativeTag"
+          },
+          "type": "array"
+        },
+        "connection": {
+          "example": "products",
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "end_cursor": {
+          "type": "string"
+        },
+        "featured_only": {
+          "type": "boolean"
+        },
+        "has_next_page": {
+          "type": "boolean"
+        },
+        "has_previous_page": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryListProduct"
+          },
+          "type": "array"
+        },
+        "last_updated_at": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "order": {
+          "example": "highest_rated",
+          "type": "string"
+        },
+        "page": {
+          "example": 1,
+          "type": "integer"
+        },
+        "page_size": {
+          "example": 15,
+          "type": "integer"
+        },
+        "path": {
+          "example": "/categories/vibe-coding",
+          "type": "string"
+        },
+        "slug": {
+          "example": "vibe-coding",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "total_count": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryQuestion": {
+      "properties": {
+        "body": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryMarkdown"
+            }
+          ],
+          "description": "Text of the question."
+        },
+        "id": {
+          "description": "Product Hunt id of the question.",
+          "type": "string"
+        },
+        "top_answer": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryAnswer"
+            }
+          ],
+          "description": "Highest-ranked answer to the question."
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryRandomizationStatus": {
+      "properties": {
+        "active": {
+          "description": "Whether randomized ordering is currently active for the post.",
+          "type": "boolean"
+        },
+        "next_transition_at": {
+          "description": "Time the randomization status next changes. Omitted when none is scheduled.",
+          "type": "string"
+        },
+        "random_day": {
+          "description": "Whether the post's launch day uses randomized ordering.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryRecentSummary": {
+      "properties": {
+        "products": {
+          "description": "Products the summary covers.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategorySummaryProduct"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "description": "Short text summarising what recently launched in the category.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryRef": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt id of the category.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the category as shown on Product Hunt.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Path of the category page on Product Hunt.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the category.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategorySource": {
+      "properties": {
+        "badges": {
+          "description": "Badges shown next to the source.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Product Hunt id of the source item.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Path of the source item on Product Hunt.",
+          "type": "string"
+        },
+        "subject_id": {
+          "description": "Product Hunt id of the item the source is attached to.",
+          "type": "string"
+        },
+        "type": {
+          "description": "Kind of Product Hunt item the source is, for example `Comment`.",
+          "type": "string"
+        },
+        "user": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryUser"
+            }
+          ],
+          "description": "User who wrote the source item."
+        },
+        "visible_at": {
+          "description": "Time the source item became visible, as Product Hunt returns it.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategorySummaryProduct": {
+      "properties": {
+        "badges": {
+          "description": "Badges the product has earned on Product Hunt.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAlternativeBadge"
+          },
+          "type": "array"
+        },
+        "categories": {
+          "description": "Product Hunt categories the product is listed in.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryRef"
+          },
+          "type": "array"
+        },
+        "followers_count": {
+          "description": "Number of Product Hunt users following the product.",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Product Hunt id of the product.",
+          "type": "string"
+        },
+        "is_no_longer_online": {
+          "description": "Whether Product Hunt marks the product as no longer online.",
+          "type": "boolean"
+        },
+        "is_subscribed": {
+          "description": "Whether the requesting viewer follows the product.",
+          "type": "boolean"
+        },
+        "is_top_product": {
+          "description": "Whether Product Hunt flags the product as a top product.",
+          "type": "boolean"
+        },
+        "latest_launch": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductCategoryLatestLaunch"
+            }
+          ],
+          "description": "Most recent launch of the product."
+        },
+        "logo_uuid": {
+          "description": "Identifier of the product's logo image file.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the product as shown on Product Hunt.",
+          "type": "string"
+        },
+        "reviews_count": {
+          "description": "Number of reviews the product has.",
+          "type": "integer"
+        },
+        "reviews_rating": {
+          "description": "Average review rating of the product.",
+          "type": "number"
+        },
+        "slug": {
+          "description": "URL slug of the product on Product Hunt.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Short tagline of the product.",
+          "type": "string"
+        },
+        "tags": {
+          "description": "Tags describing the product.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryTopic": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt id of the topic.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the topic as shown on Product Hunt.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the topic.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCategoryUser": {
+      "properties": {
+        "avatar_url": {
+          "description": "URL of the user's profile picture.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt id of the user.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Display name of the user.",
+          "type": "string"
+        },
+        "username": {
+          "description": "Product Hunt username of the user.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductCustomersPage": {
+      "properties": {
+        "connection": {
+          "description": "Kind of list the items come from, for example `customers`.",
+          "example": "customers",
+          "type": "string"
+        },
+        "end_cursor": {
+          "description": "Cursor of the last item on this page. Omitted when Product Hunt returns none.",
+          "type": "string"
+        },
+        "has_next_page": {
+          "description": "Whether another page of customers follows this one.",
+          "type": "boolean"
+        },
+        "has_previous_page": {
+          "description": "Whether a page of customers precedes this one.",
+          "type": "boolean"
+        },
+        "items": {
+          "description": "Products that are customers of the product, one per entry.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryListProduct"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Name of the product.",
+          "example": "OpenAI",
+          "type": "string"
+        },
+        "order": {
+          "description": "Order the customers are sorted in, `customers` or `latest_launch`.",
+          "example": "customers",
+          "type": "string"
+        },
+        "page": {
+          "description": "Page number returned.",
+          "example": 1,
+          "type": "integer"
+        },
+        "page_size": {
+          "description": "Number of customers requested per page.",
+          "example": 10,
+          "type": "integer"
+        },
+        "pages_count": {
+          "description": "Total number of pages of customers.",
+          "example": 12,
+          "type": "integer"
+        },
+        "product_id": {
+          "description": "Product Hunt id of the product.",
+          "example": "594550",
+          "type": "string"
+        },
+        "raw_page_info": {
+          "additionalProperties": {},
+          "description": "Pagination details for this page as Product Hunt returns them.",
+          "type": "object"
+        },
+        "slug": {
+          "description": "URL slug of the product on Product Hunt.",
+          "example": "openai",
+          "type": "string"
+        },
+        "total_count": {
+          "description": "Total number of customers the product has.",
+          "example": 120,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductDetailedReview": {
+      "properties": {
+        "alternative_products": {
+          "description": "Products the reviewer names as alternatives.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductDetailedReviewProduct"
+          },
+          "type": "array"
+        },
+        "alternatives_feedback": {
+          "description": "Reviewer's free-text comments on alternatives to the product.",
+          "type": "string"
+        },
+        "can_destroy": {
+          "description": "Whether the requesting viewer can delete the review.",
+          "type": "boolean"
+        },
+        "can_moderate": {
+          "description": "Whether the requesting viewer can moderate the review.",
+          "type": "boolean"
+        },
+        "can_reply": {
+          "description": "Whether the requesting viewer can reply to the review.",
+          "type": "boolean"
+        },
+        "can_update": {
+          "description": "Whether the requesting viewer can edit the review.",
+          "type": "boolean"
+        },
+        "comments_count": {
+          "description": "Number of comments on the review.",
+          "type": "integer"
+        },
+        "created_at": {
+          "description": "Time the review was written.",
+          "type": "string"
+        },
+        "customization_rating": {
+          "description": "Reviewer's rating for customization. Omitted when the reviewer gave none.",
+          "type": "integer"
+        },
+        "ease_of_use_rating": {
+          "description": "Reviewer's rating for ease of use. Omitted when the reviewer gave none.",
+          "type": "integer"
+        },
+        "follow_product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductDetailedReviewFollowProduct"
+            }
+          ],
+          "description": "The reviewed product with the viewer's follow state."
+        },
+        "from_post": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductDetailedReviewPost"
+            }
+          ],
+          "description": "Launch post the review was written from."
+        },
+        "has_voted": {
+          "description": "Whether the requesting viewer has upvoted the review.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "Product Hunt id of the review.",
+          "type": "string"
+        },
+        "impression_count": {
+          "description": "Number of times the review has been shown.",
+          "type": "integer"
+        },
+        "is_hidden": {
+          "description": "Whether the review is hidden on Product Hunt.",
+          "type": "boolean"
+        },
+        "llm_content_quality_grade": {
+          "description": "Quality grade Product Hunt assigned to the review text. Omitted when none is given.",
+          "type": "string"
+        },
+        "llm_content_quality_reason": {
+          "description": "Reason given for the review's quality grade. Omitted when none is given.",
+          "type": "string"
+        },
+        "negative_feedback": {
+          "description": "Reviewer's free-text comments on what they disliked.",
+          "type": "string"
+        },
+        "overall_experience": {
+          "description": "Reviewer's free-text summary of their overall experience.",
+          "type": "string"
+        },
+        "overall_rating": {
+          "description": "Reviewer's overall rating of the product.",
+          "type": "integer"
+        },
+        "positive_feedback": {
+          "description": "Reviewer's free-text comments on what they liked.",
+          "type": "string"
+        },
+        "product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductDetailedReviewProduct"
+            }
+          ],
+          "description": "Product the review is about."
+        },
+        "question_answers": {
+          "description": "Reviewer's answers to Product Hunt's review questions.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductDetailedReviewQuestionAnswer"
+          },
+          "type": "array"
+        },
+        "reliability_rating": {
+          "description": "Reviewer's rating for reliability. Omitted when the reviewer gave none.",
+          "type": "integer"
+        },
+        "review_type": {
+          "description": "Kind of review, for example `founder` or `personal`.",
+          "type": "string"
+        },
+        "selected_cons": {
+          "description": "Downsides the reviewer picked from Product Hunt's tag list.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductDetailedReviewTag"
+          },
+          "type": "array"
+        },
+        "selected_pros": {
+          "description": "Strengths the reviewer picked from Product Hunt's tag list.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductDetailedReviewTag"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "Publication status of the review, for example `submitted`.",
+          "type": "string"
+        },
+        "threads_end_cursor": {
+          "description": "Cursor of the last comment thread returned. Omitted when none.",
+          "type": "string"
+        },
+        "threads_has_next_page": {
+          "description": "Whether more comment threads exist on the review.",
+          "type": "boolean"
+        },
+        "threads_total_count": {
+          "description": "Total number of comment threads on the review.",
+          "type": "integer"
+        },
+        "user": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductDetailedReviewUser"
+            }
+          ],
+          "description": "Reviewer who wrote the review."
+        },
+        "value_for_money_rating": {
+          "description": "Reviewer's rating for value for money. Omitted when the reviewer gave none.",
+          "type": "integer"
+        },
+        "votes_count": {
+          "description": "Number of upvotes the review has.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductDetailedReviewFollowProduct": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt id of the product.",
+          "type": "string"
+        },
+        "is_no_longer_online": {
+          "description": "Whether Product Hunt marks the product as no longer online.",
+          "type": "boolean"
+        },
+        "is_subscribed": {
+          "description": "Whether the requesting viewer follows the product.",
+          "type": "boolean"
+        },
+        "logo_uuid": {
+          "description": "Identifier of the product's logo image file.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the product as shown on Product Hunt.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the product on Product Hunt.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductDetailedReviewPost": {
+      "properties": {
+        "badges": {
+          "description": "Badges the launch post has earned.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductCategoryListBadge"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Product Hunt id of the launch post.",
+          "type": "string"
+        },
+        "is_top_launch": {
+          "description": "Whether Product Hunt flags the post as a top launch.",
+          "type": "boolean"
+        },
+        "latest_score": {
+          "description": "Latest vote score of the launch post.",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Name of the launch post.",
+          "type": "string"
+        },
+        "product_id": {
+          "description": "Product Hunt id of the product the post belongs to.",
+          "type": "string"
+        },
+        "product_is_top_product": {
+          "description": "Whether Product Hunt flags the product as a top product.",
+          "type": "boolean"
+        },
+        "product_slug": {
+          "description": "URL slug of the product the post belongs to.",
+          "type": "string"
+        },
+        "product_state": {
+          "description": "State of the product on Product Hunt, for example `default`.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the launch post.",
+          "type": "string"
+        },
+        "thumbnail_image_uuid": {
+          "description": "Identifier of the launch post's thumbnail image file.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductDetailedReviewProduct": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt id of the product.",
+          "type": "string"
+        },
+        "is_no_longer_online": {
+          "description": "Whether Product Hunt marks the product as no longer online.",
+          "type": "boolean"
+        },
+        "logo_uuid": {
+          "description": "Identifier of the product's logo image file.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the product as shown on Product Hunt.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the product on Product Hunt.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductDetailedReviewQuestionAnswer": {
+      "properties": {
+        "answer": {
+          "description": "Reviewer's answer to the question.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt id of the answer.",
+          "type": "string"
+        },
+        "question": {
+          "description": "Text of the review question.",
+          "type": "string"
+        },
+        "question_id": {
+          "description": "Product Hunt id of the review question.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductDetailedReviewTag": {
+      "properties": {
+        "count": {
+          "description": "Number of reviewers who picked this tag for the product.",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Product Hunt id of the tag.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Text of the tag as shown on Product Hunt.",
+          "type": "string"
+        },
+        "type": {
+          "description": "Whether the tag is a strength or a downside, for example `Positive`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductDetailedReviewUser": {
+      "properties": {
+        "avatar_url": {
+          "description": "URL of the reviewer's profile picture.",
+          "type": "string"
+        },
+        "headline": {
+          "description": "Reviewer's profile headline.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt id of the reviewer.",
+          "type": "string"
+        },
+        "is_account_verified": {
+          "description": "Whether the reviewer's Product Hunt account is verified.",
+          "type": "boolean"
+        },
+        "is_ambassador": {
+          "description": "Whether the reviewer is a Product Hunt ambassador.",
+          "type": "boolean"
+        },
+        "is_followed": {
+          "description": "Whether the requesting viewer follows the reviewer.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Reviewer's display name.",
+          "type": "string"
+        },
+        "reviews_count": {
+          "description": "Number of reviews the reviewer has written.",
+          "type": "integer"
+        },
+        "selected_byline_product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.ProductDetailedReviewProduct"
+            }
+          ],
+          "description": "Product the reviewer shows on their byline."
+        },
+        "top_hunter_badge": {
+          "additionalProperties": {},
+          "description": "Top hunter badge on the reviewer's profile, as Product Hunt returns it. Omitted when none.",
+          "type": "object"
+        },
+        "top_launch_badge": {
+          "additionalProperties": {},
+          "description": "Top launch badge on the reviewer's profile, as Product Hunt returns it. Omitted when none.",
+          "type": "object"
+        },
+        "top_product_badge": {
+          "additionalProperties": {},
+          "description": "Top product badge on the reviewer's profile, as Product Hunt returns it. Omitted when none.",
+          "type": "object"
+        },
+        "username": {
+          "description": "Reviewer's Product Hunt username.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductDetailedReviewsPage": {
+      "properties": {
+        "connection": {
+          "description": "Kind of list the items come from, for example `detailedReviews`.",
+          "example": "detailedReviews",
+          "type": "string"
+        },
+        "detailed_review": {
+          "additionalProperties": {},
+          "description": "A single detailed review attached to the product, as Product Hunt returns it. Omitted when none.",
+          "type": "object"
+        },
+        "detailed_reviews_count": {
+          "description": "Total number of detailed reviews the product has.",
+          "type": "integer"
+        },
+        "end_cursor": {
+          "description": "Cursor of the last review on this page. Omitted when Product Hunt returns none.",
+          "type": "string"
+        },
+        "founder_detailed_reviews_count": {
+          "description": "Number of detailed reviews written by the product's founders.",
+          "type": "integer"
+        },
+        "has_next_page": {
+          "description": "Whether another page of reviews follows this one.",
+          "example": false,
+          "type": "boolean"
+        },
+        "is_maker": {
+          "description": "Whether the requesting viewer is a maker of the product.",
+          "type": "boolean"
+        },
+        "is_trashed": {
+          "description": "Whether the product has been removed from Product Hunt.",
+          "type": "boolean"
+        },
+        "items": {
+          "description": "Detailed reviews of the product, one per entry.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductDetailedReview"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Name of the product.",
+          "type": "string"
+        },
+        "other_detailed_reviews_count": {
+          "description": "Number of detailed reviews written by users other than the founders.",
+          "type": "integer"
+        },
+        "product_id": {
+          "description": "Product Hunt id of the product.",
+          "example": "1191613",
+          "type": "string"
+        },
+        "raw_page_info": {
+          "additionalProperties": {},
+          "description": "Pagination details for this page as Product Hunt returns them.",
+          "type": "object"
+        },
+        "reviews_count": {
+          "description": "Total number of reviews the product has.",
+          "type": "integer"
+        },
+        "reviews_rating": {
+          "description": "Average review rating of the product.",
+          "type": "number"
+        },
+        "reviews_recent_rating": {
+          "description": "Average review rating over recent reviews. Omitted when Product Hunt gives none.",
+          "type": "number"
+        },
+        "slug": {
+          "description": "URL slug of the product on Product Hunt.",
+          "example": "clico",
+          "type": "string"
+        },
+        "total_count": {
+          "description": "Total number of detailed reviews in the list.",
+          "example": 6,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductLaunchesPage": {
+      "properties": {
+        "connection": {
+          "description": "Kind of list the items come from, for example `posts`.",
+          "example": "posts",
+          "type": "string"
+        },
+        "end_cursor": {
+          "description": "Cursor of the last launch on this page. Pass it as `cursor` to get the next page.",
+          "type": "string"
+        },
+        "has_next_page": {
+          "description": "Whether another page of launches follows this one.",
+          "type": "boolean"
+        },
+        "items": {
+          "description": "Launch posts of the product, one per entry.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductAboutPost"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Name of the product.",
+          "example": "OpenAI",
+          "type": "string"
+        },
+        "order": {
+          "description": "Order the launches are sorted in, for example `DATE`.",
+          "example": "DATE",
+          "type": "string"
+        },
+        "product_id": {
+          "description": "Product Hunt id of the product.",
+          "example": "1191613",
+          "type": "string"
+        },
+        "raw_page_info": {
+          "additionalProperties": {},
+          "description": "Pagination details for this page as Product Hunt returns them.",
+          "type": "object"
+        },
+        "slug": {
+          "description": "URL slug of the product on Product Hunt.",
+          "example": "openai",
+          "type": "string"
+        },
+        "total_count": {
+          "description": "Total number of launches the product has.",
+          "example": 12,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductMaker": {
+      "properties": {
+        "avatar_url": {
+          "description": "URL of the maker's profile picture.",
+          "type": "string"
+        },
+        "followers_count": {
+          "description": "Number of Product Hunt users following the maker.",
+          "type": "integer"
+        },
+        "headline": {
+          "description": "Maker's profile headline.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Product Hunt id of the maker.",
+          "type": "string"
+        },
+        "is_followed": {
+          "description": "Whether the requesting viewer follows the maker.",
+          "type": "boolean"
+        },
+        "made_posts": {
+          "description": "Launch posts the maker worked on.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductMakerPost"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Maker's display name.",
+          "type": "string"
+        },
+        "username": {
+          "description": "Maker's Product Hunt username.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductMakerPost": {
+      "properties": {
+        "id": {
+          "description": "Product Hunt id of the launch post.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the launch post.",
+          "type": "string"
+        },
+        "product_id": {
+          "description": "Product Hunt id of the product the post belongs to.",
+          "type": "string"
+        },
+        "product_slug": {
+          "description": "URL slug of the product the post belongs to.",
+          "type": "string"
+        },
+        "product_state": {
+          "description": "State of the product on Product Hunt, for example `default`.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug of the launch post.",
+          "type": "string"
+        },
+        "thumbnail_image_uuid": {
+          "description": "Identifier of the launch post's thumbnail image file.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.ProductMakersPage": {
+      "properties": {
+        "can_claim": {
+          "description": "Whether the requesting viewer can claim the product.",
+          "type": "boolean"
+        },
+        "connection": {
+          "description": "Kind of list the items come from, for example `makers`.",
+          "example": "makers",
+          "type": "string"
+        },
+        "end_cursor": {
+          "description": "Cursor of the last maker on this page. Pass it as `cursor` to get the next page.",
+          "type": "string"
+        },
+        "has_next_page": {
+          "description": "Whether another page of makers follows this one.",
+          "example": false,
+          "type": "boolean"
+        },
+        "is_claimed": {
+          "description": "Whether the product page has been claimed by its team.",
+          "type": "boolean"
+        },
+        "is_trashed": {
+          "description": "Whether the product has been removed from Product Hunt.",
+          "type": "boolean"
+        },
+        "items": {
+          "description": "Makers of the product, one per entry.",
+          "items": {
+            "$ref": "#/definitions/producthunt.ProductMaker"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Name of the product.",
+          "type": "string"
+        },
+        "product_id": {
+          "description": "Product Hunt id of the product.",
+          "example": "1191613",
+          "type": "string"
+        },
+        "raw_page_info": {
+          "additionalProperties": {},
+          "description": "Pagination details for this page as Product Hunt returns them.",
+          "type": "object"
+        },
+        "slug": {
+          "description": "URL slug of the product on Product Hunt.",
+          "example": "clico",
+          "type": "string"
+        },
+        "total_count": {
+          "description": "Total number of makers the product has.",
+          "example": 3,
+          "type": "integer"
+        },
+        "viewer_pending_team_request": {
+          "additionalProperties": {},
+          "description": "The viewer's pending request to join the product's team, as Product Hunt returns it. Omitted when none.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.SimilarProduct": {
+      "properties": {
+        "categories": {
+          "description": "Product Hunt categories the similar product is listed in.",
+          "example": [
+            "[\"Presentation Software\"]"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Product Hunt slug of the similar product.",
+          "example": "beautiful-ai",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the similar product.",
+          "example": "Beautiful.ai",
+          "type": "string"
+        },
+        "rating": {
+          "description": "Average review rating of the similar product.",
+          "example": 3.3,
+          "type": "number"
+        },
+        "review_count": {
+          "description": "Number of reviews the similar product has.",
+          "example": 20,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.aboutResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/producthunt.ProductAboutPage"
+        },
+        "msg": {
+          "example": "Request successful",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.alternativesResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/producthunt.ProductAlternativesPage"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.categoryProductsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/producthunt.ProductCategoryProductsPage"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.categoryResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/producthunt.ProductCategoryPage"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.customersResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/producthunt.ProductCustomersPage"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.launchesResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/producthunt.ProductLaunchesPage"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.leaderboardResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/producthunt.LeaderboardPage"
+        },
+        "msg": {
+          "example": "Request successful",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.makersResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/producthunt.ProductMakersPage"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.productResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/producthunt.Product"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.reviewsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/producthunt.ProductDetailedReviewsPage"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.searchAggregationsDoc": {
+      "properties": {
+        "topics": {
+          "description": "Launch counts per topic for the search results.",
+          "items": {
+            "$ref": "#/definitions/producthunt.searchTopicDoc"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.searchDataDoc": {
+      "properties": {
+        "aggregations": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.searchAggregationsDoc"
+            }
+          ],
+          "description": "Topic counts for the matching launches. Returned for launch searches."
+        },
+        "edges": {
+          "description": "Search results on this page, one per entry.",
+          "items": {
+            "$ref": "#/definitions/producthunt.searchEdgeDoc"
+          },
+          "type": "array"
+        },
+        "pageInfo": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/producthunt.searchPageInfoDoc"
+            }
+          ],
+          "description": "Paging details for the results."
+        },
+        "pagesCount": {
+          "description": "Total number of result pages.",
+          "example": 394,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.searchEdgeDoc": {
+      "properties": {
+        "node": {
+          "description": "Search result: a product, user or launch, depending on `type`.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.searchPageInfoDoc": {
+      "properties": {
+        "hasNextPage": {
+          "description": "Whether another page of results follows this one.",
+          "type": "boolean"
+        },
+        "hasPreviousPage": {
+          "description": "Whether a page of results precedes this one.",
+          "type": "boolean"
+        },
+        "page": {
+          "description": "Page number returned.",
+          "example": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.searchResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/producthunt.searchDataDoc"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "producthunt.searchTopicDoc": {
+      "properties": {
+        "count": {
+          "description": "Number of matching launches in the topic.",
+          "example": 11979,
+          "type": "integer"
+        },
+        "topic": {
+          "description": "Topic the count applies to, with its `id` and `name`.",
+          "properties": {
+            "id": {
+              "example": "268",
+              "type": "string"
+            },
+            "name": {
+              "example": "Artificial Intelligence",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/producthunt/category/{slug}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a Product Hunt category by its `slug`, such as `vibe-coding`: name, description, meta title, last update time, parent category and its sub-categories, hero products, questions with top answers, and related discussions.",
+        "operationId": "producthunt-category",
+        "parameters": [
+          {
+            "description": "Product Hunt category slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "\"vibe-coding\""
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Wrapped category payload",
+            "schema": {
+              "$ref": "#/definitions/producthunt.categoryResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Category not found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retrieve Product Hunt category details",
+        "tags": [
+          "producthunt"
+        ]
+      }
+    },
+    "/producthunt/category/{slug}/products": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the products in a Product Hunt category (now backed by Product Hunt topics), cursor-paginated. Pass the `cursor` from a previous response's `end_cursor` to page; `page_size` controls the batch size. `page`, `featured_only`, `order` and `tags` are accepted for compatibility but no longer affect the result.",
+        "operationId": "producthunt-category-products",
+        "parameters": [
+          {
+            "description": "Product Hunt category slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "\"developer-tools\""
+          },
+          {
+            "description": "Pagination cursor from a previous response's end_cursor",
+            "in": "query",
+            "name": "cursor",
+            "type": "string"
+          },
+          {
+            "default": 15,
+            "description": "Page size (number of products)",
+            "in": "query",
+            "name": "page_size",
+            "type": "integer"
+          },
+          {
+            "default": true,
+            "description": "Accepted for compatibility; no longer affects results",
+            "in": "query",
+            "name": "featured_only",
+            "type": "boolean"
+          },
+          {
+            "default": "highest_rated",
+            "description": "Accepted for compatibility; no longer affects results",
+            "in": "query",
+            "name": "order",
+            "type": "string"
+          },
+          {
+            "default": 1,
+            "description": "Accepted for compatibility; use cursor to paginate",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "Accepted for compatibility; no longer affects results",
+            "in": "query",
+            "name": "tags",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Wrapped category products payload",
+            "schema": {
+              "$ref": "#/definitions/producthunt.categoryProductsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Category not found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retrieve Product Hunt category products",
+        "tags": [
+          "producthunt"
+        ]
+      }
+    },
+    "/producthunt/leaderboard": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the Product Hunt leaderboard for a `scope` of `daily` (default), `weekly`, `monthly` or `yearly`, positioned with `date` (YYYY-MM-DD) or `year`, `month`, `day` and `week`. Every scope pages: pass the `end_cursor` of one page as `cursor` to get the next, until `has_next_page` is false. Set `featured=false` on a daily request to list every launch of the day instead of the featured ones, and keep the same `featured` value on every page of one walk. Weekly, monthly and yearly continue their featured view, so `featured=false` with a `cursor` on those scopes returns a 400. `order` is accepted but does not change the default view.",
+        "operationId": "producthunt-leaderboard",
+        "parameters": [
+          {
+            "default": "daily",
+            "description": "Leaderboard scope: daily, weekly, monthly, yearly",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "yearly"
+            ],
+            "in": "query",
+            "name": "scope",
+            "type": "string"
+          },
+          {
+            "description": "Anchor date in YYYY-MM-DD format. Used to derive missing year/month/day/week values.",
+            "format": "date",
+            "in": "query",
+            "name": "date",
+            "type": "string",
+            "x-example": "2026-01-29"
+          },
+          {
+            "description": "Leaderboard year override",
+            "in": "query",
+            "name": "year",
+            "type": "integer",
+            "x-example": 2026
+          },
+          {
+            "description": "Daily/monthly month override",
+            "in": "query",
+            "name": "month",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Daily day override",
+            "in": "query",
+            "name": "day",
+            "type": "integer",
+            "x-example": 29
+          },
+          {
+            "description": "Weekly ISO week override",
+            "in": "query",
+            "name": "week",
+            "type": "integer",
+            "x-example": 5
+          },
+          {
+            "default": true,
+            "description": "Featured launches only. Set false on a daily request to list every launch of the day.",
+            "in": "query",
+            "name": "featured",
+            "type": "boolean"
+          },
+          {
+            "description": "Ranking order override. Defaults to scope rank enum.",
+            "in": "query",
+            "name": "order",
+            "type": "string"
+          },
+          {
+            "description": "Pagination cursor: the `end_cursor` of the previous page.",
+            "in": "query",
+            "name": "cursor",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Wrapped typed leaderboard payload",
+            "schema": {
+              "$ref": "#/definitions/producthunt.leaderboardResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retrieve Product Hunt leaderboard",
+        "tags": [
+          "producthunt"
+        ]
+      }
+    },
+    "/producthunt/product/{id}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the core Product Hunt product details. The path takes an exact Product Hunt slug; if you only know the product name, look the slug up first with `/producthunt/search` (live) or `/datasets/producthunt-products/search` (indexed). Unknown slugs return 404, and that 404 is cached for 24 hours.",
+        "operationId": "producthunt-product",
+        "parameters": [
+          {
+            "description": "Product Hunt slug or numeric ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "\"chronicle-6\""
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Wrapped product payload (map[string]any)",
+            "schema": {
+              "$ref": "#/definitions/producthunt.productResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retrieve Product Hunt product details",
+        "tags": [
+          "producthunt"
+        ]
+      }
+    },
+    "/producthunt/product/{id}/about": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the about-page data for a Product Hunt product, looked up by its slug in `id`. It covers the product's launch details with badges, ranks, comment count and detailed reviews with alternative products, along with the product's ad, forum and media information.",
+        "operationId": "producthunt-about",
+        "parameters": [
+          {
+            "description": "Product Hunt slug",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "\"producthunt\""
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Wrapped typed about-page payload",
+            "schema": {
+              "$ref": "#/definitions/producthunt.aboutResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retrieve Product Hunt product about page",
+        "tags": [
+          "producthunt"
+        ]
+      }
+    },
+    "/producthunt/product/{id}/alternatives": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists alternatives to a Product Hunt product, looked up by its slug in `id`. `first` sets the page size (default 10), `order` defaults to `most_relevant`, and `tags` takes comma-separated tag slugs. Returns alternative items with ratings, badges and scores, alternative tags with counts, and related discussions. Use `end_cursor` as `cursor` for the next page.",
+        "operationId": "producthunt-alternatives",
+        "parameters": [
+          {
+            "description": "Product Hunt slug",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "\"clico\""
+          },
+          {
+            "default": 10,
+            "description": "Page size",
+            "in": "query",
+            "name": "first",
+            "type": "integer"
+          },
+          {
+            "description": "Pagination cursor",
+            "in": "query",
+            "name": "cursor",
+            "type": "string"
+          },
+          {
+            "default": "most_relevant",
+            "description": "Sort order",
+            "in": "query",
+            "name": "order",
+            "type": "string"
+          },
+          {
+            "description": "Comma-separated tag slugs",
+            "in": "query",
+            "name": "tags",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Wrapped alternatives payload",
+            "schema": {
+              "$ref": "#/definitions/producthunt.alternativesResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retrieve Product Hunt product alternatives",
+        "tags": [
+          "producthunt"
+        ]
+      }
+    },
+    "/producthunt/product/{id}/customers": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists the customer products of a Product Hunt product, looked up by its slug in `id`. `order` is `customers` (default) or `latest_launch`, `page` defaults to 1 and `page_size` to 10. Each item has its name, categories, badges, review and follower counts, and founder shoutouts. An unknown slug returns 404.",
+        "operationId": "producthunt-customers",
+        "parameters": [
+          {
+            "description": "Product Hunt slug",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "\"openai\""
+          },
+          {
+            "default": "customers",
+            "description": "Product Hunt customers order",
+            "enum": [
+              "customers",
+              "latest_launch"
+            ],
+            "in": "query",
+            "name": "order",
+            "type": "string"
+          },
+          {
+            "default": 1,
+            "description": "Page number",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "default": 10,
+            "description": "Results per page",
+            "in": "query",
+            "name": "page_size",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Wrapped customers payload",
+            "schema": {
+              "$ref": "#/definitions/producthunt.customersResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retrieve Product Hunt product customers",
+        "tags": [
+          "producthunt"
+        ]
+      }
+    },
+    "/producthunt/product/{id}/launches": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists the launch posts of a Product Hunt product, looked up by its slug in `id`. `order` defaults to `DATE`; pass the returned `end_cursor` as `cursor` for the next page. Each launch has its name, tagline, ranks, scores, comment count, badges and dates. An unknown slug returns 404.",
+        "operationId": "producthunt-launches",
+        "parameters": [
+          {
+            "description": "Product Hunt slug",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "\"openai\""
+          },
+          {
+            "description": "Pagination cursor",
+            "in": "query",
+            "name": "cursor",
+            "type": "string"
+          },
+          {
+            "default": "DATE",
+            "description": "Product Hunt launch order",
+            "in": "query",
+            "name": "order",
+            "type": "string",
+            "x-example": "DATE"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Wrapped launches payload",
+            "schema": {
+              "$ref": "#/definitions/producthunt.launchesResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retrieve Product Hunt product launches",
+        "tags": [
+          "producthunt"
+        ]
+      }
+    },
+    "/producthunt/product/{id}/makers": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists the makers of a Product Hunt product, looked up by its slug in `id`. Each maker has a name, username, headline, avatar, follower count and the posts they made. The response includes `total_count` and claim status, and the returned `end_cursor` can be passed as `cursor` for the next page.",
+        "operationId": "producthunt-makers",
+        "parameters": [
+          {
+            "description": "Product Hunt slug",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "\"clico\""
+          },
+          {
+            "description": "Pagination cursor",
+            "in": "query",
+            "name": "cursor",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Wrapped makers payload",
+            "schema": {
+              "$ref": "#/definitions/producthunt.makersResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retrieve Product Hunt product makers",
+        "tags": [
+          "producthunt"
+        ]
+      }
+    },
+    "/producthunt/product/{id}/reviews": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists the detailed reviews of a Product Hunt product, looked up by its slug in `id`. Each review has its ratings, such as ease of use and customization, comment count, creation time, the launch it came from and any alternative products named. The response also gives the review counts and an `end_cursor`.",
+        "operationId": "producthunt-reviews",
+        "parameters": [
+          {
+            "description": "Product Hunt slug",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "\"clico\""
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Wrapped detailed reviews payload",
+            "schema": {
+              "$ref": "#/definitions/producthunt.reviewsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retrieve Product Hunt product detailed reviews",
+        "tags": [
+          "producthunt"
+        ]
+      }
+    },
+    "/producthunt/search": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Searches Product Hunt for the required `query`. `type` is `product` (default), `user` or `launch`, and `page` starts at 1. `featured` and `topics` apply to launch search only. Results come as `edges` with `pageInfo` and `pagesCount`; launch search also returns topic aggregations.",
+        "operationId": "producthunt-search",
+        "parameters": [
+          {
+            "description": "Search keywords",
+            "in": "query",
+            "name": "query",
+            "required": true,
+            "type": "string",
+            "x-example": "\"ai\""
+          },
+          {
+            "default": "product",
+            "description": "Result type: **product** (default), **user**, or **launch**",
+            "enum": [
+              "product",
+              "user",
+              "launch"
+            ],
+            "in": "query",
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "description": "Page number (1-based)",
+            "in": "query",
+            "minimum": 1,
+            "name": "page",
+            "type": "integer",
+            "x-example": 2
+          },
+          {
+            "default": false,
+            "description": "Launch search only: featured launches only",
+            "in": "query",
+            "name": "featured",
+            "type": "boolean"
+          },
+          {
+            "description": "Launch search only: comma-separated topic slugs",
+            "in": "query",
+            "name": "topics",
+            "type": "string",
+            "x-example": "ai-chatbots,chrome-extensions"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Wrapped search payload (map[string]any)",
+            "schema": {
+              "$ref": "#/definitions/producthunt.searchResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "No results found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search for products, users, or launches on Product Hunt",
+        "tags": [
+          "producthunt"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "producthunt"
+    }
+  ]
+}
