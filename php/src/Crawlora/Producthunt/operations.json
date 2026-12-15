@@ -1,0 +1,703 @@
+{
+  "platform": "producthunt",
+  "operationCount": 11,
+  "operationIds": [
+    "producthunt-about",
+    "producthunt-alternatives",
+    "producthunt-category",
+    "producthunt-category-products",
+    "producthunt-customers",
+    "producthunt-launches",
+    "producthunt-leaderboard",
+    "producthunt-makers",
+    "producthunt-product",
+    "producthunt-reviews",
+    "producthunt-search"
+  ],
+  "methods": {
+    "category": "producthunt-category",
+    "category_products": "producthunt-category-products",
+    "leaderboard": "producthunt-leaderboard",
+    "product": "producthunt-product",
+    "about": "producthunt-about",
+    "alternatives": "producthunt-alternatives",
+    "customers": "producthunt-customers",
+    "launches": "producthunt-launches",
+    "makers": "producthunt-makers",
+    "reviews": "producthunt-reviews",
+    "search": "producthunt-search"
+  },
+  "operations": {
+    "producthunt-category": {
+      "id": "producthunt-category",
+      "method": "GET",
+      "path": "/producthunt/category/{slug}",
+      "pathParams": [
+        "slug"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Product Hunt category slug",
+          "in": "path",
+          "name": "slug",
+          "required": true,
+          "type": "string",
+          "x-example": "\"vibe-coding\""
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "producthunt-category-products": {
+      "id": "producthunt-category-products",
+      "method": "GET",
+      "path": "/producthunt/category/{slug}/products",
+      "pathParams": [
+        "slug"
+      ],
+      "queryParams": [
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "featured_only",
+          "in": "query",
+          "type": "boolean"
+        },
+        {
+          "name": "order",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "tags",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Product Hunt category slug",
+          "in": "path",
+          "name": "slug",
+          "required": true,
+          "type": "string",
+          "x-example": "\"developer-tools\""
+        },
+        {
+          "description": "Pagination cursor from a previous response's end_cursor",
+          "in": "query",
+          "name": "cursor",
+          "type": "string"
+        },
+        {
+          "default": 15,
+          "description": "Page size (number of products)",
+          "in": "query",
+          "name": "page_size",
+          "type": "integer"
+        },
+        {
+          "default": true,
+          "description": "Accepted for compatibility; no longer affects results",
+          "in": "query",
+          "name": "featured_only",
+          "type": "boolean"
+        },
+        {
+          "default": "highest_rated",
+          "description": "Accepted for compatibility; no longer affects results",
+          "in": "query",
+          "name": "order",
+          "type": "string"
+        },
+        {
+          "default": 1,
+          "description": "Accepted for compatibility; use cursor to paginate",
+          "in": "query",
+          "name": "page",
+          "type": "integer"
+        },
+        {
+          "description": "Accepted for compatibility; no longer affects results",
+          "in": "query",
+          "name": "tags",
+          "type": "string"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "producthunt-leaderboard": {
+      "id": "producthunt-leaderboard",
+      "method": "GET",
+      "path": "/producthunt/leaderboard",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "scope",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly",
+            "yearly"
+          ]
+        },
+        {
+          "name": "date",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "year",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "month",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "day",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "week",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "featured",
+          "in": "query",
+          "type": "boolean"
+        },
+        {
+          "name": "order",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "default": "daily",
+          "description": "Leaderboard scope: daily, weekly, monthly, yearly",
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly",
+            "yearly"
+          ],
+          "in": "query",
+          "name": "scope",
+          "type": "string"
+        },
+        {
+          "description": "Anchor date in YYYY-MM-DD format. Used to derive missing year/month/day/week values.",
+          "format": "date",
+          "in": "query",
+          "name": "date",
+          "type": "string",
+          "x-example": "2026-01-29"
+        },
+        {
+          "description": "Leaderboard year override",
+          "in": "query",
+          "name": "year",
+          "type": "integer",
+          "x-example": 2026
+        },
+        {
+          "description": "Daily/monthly month override",
+          "in": "query",
+          "name": "month",
+          "type": "integer",
+          "x-example": 1
+        },
+        {
+          "description": "Daily day override",
+          "in": "query",
+          "name": "day",
+          "type": "integer",
+          "x-example": 29
+        },
+        {
+          "description": "Weekly ISO week override",
+          "in": "query",
+          "name": "week",
+          "type": "integer",
+          "x-example": 5
+        },
+        {
+          "default": true,
+          "description": "Featured launches only. Set false on a daily request to list every launch of the day.",
+          "in": "query",
+          "name": "featured",
+          "type": "boolean"
+        },
+        {
+          "description": "Ranking order override. Defaults to scope rank enum.",
+          "in": "query",
+          "name": "order",
+          "type": "string"
+        },
+        {
+          "description": "Pagination cursor: the `end_cursor` of the previous page.",
+          "in": "query",
+          "name": "cursor",
+          "type": "string"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "producthunt-product": {
+      "id": "producthunt-product",
+      "method": "GET",
+      "path": "/producthunt/product/{id}",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Product Hunt slug or numeric ID",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "\"chronicle-6\""
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "producthunt-about": {
+      "id": "producthunt-about",
+      "method": "GET",
+      "path": "/producthunt/product/{id}/about",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Product Hunt slug",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "\"producthunt\""
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "producthunt-alternatives": {
+      "id": "producthunt-alternatives",
+      "method": "GET",
+      "path": "/producthunt/product/{id}/alternatives",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [
+        {
+          "name": "first",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "order",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "tags",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Product Hunt slug",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "\"clico\""
+        },
+        {
+          "default": 10,
+          "description": "Page size",
+          "in": "query",
+          "name": "first",
+          "type": "integer"
+        },
+        {
+          "description": "Pagination cursor",
+          "in": "query",
+          "name": "cursor",
+          "type": "string"
+        },
+        {
+          "default": "most_relevant",
+          "description": "Sort order",
+          "in": "query",
+          "name": "order",
+          "type": "string"
+        },
+        {
+          "description": "Comma-separated tag slugs",
+          "in": "query",
+          "name": "tags",
+          "type": "string"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "producthunt-customers": {
+      "id": "producthunt-customers",
+      "method": "GET",
+      "path": "/producthunt/product/{id}/customers",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [
+        {
+          "name": "order",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "customers",
+            "latest_launch"
+          ]
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Product Hunt slug",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "\"openai\""
+        },
+        {
+          "default": "customers",
+          "description": "Product Hunt customers order",
+          "enum": [
+            "customers",
+            "latest_launch"
+          ],
+          "in": "query",
+          "name": "order",
+          "type": "string"
+        },
+        {
+          "default": 1,
+          "description": "Page number",
+          "in": "query",
+          "name": "page",
+          "type": "integer"
+        },
+        {
+          "default": 10,
+          "description": "Results per page",
+          "in": "query",
+          "name": "page_size",
+          "type": "integer"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "producthunt-launches": {
+      "id": "producthunt-launches",
+      "method": "GET",
+      "path": "/producthunt/product/{id}/launches",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "order",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Product Hunt slug",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "\"openai\""
+        },
+        {
+          "description": "Pagination cursor",
+          "in": "query",
+          "name": "cursor",
+          "type": "string"
+        },
+        {
+          "default": "DATE",
+          "description": "Product Hunt launch order",
+          "in": "query",
+          "name": "order",
+          "type": "string",
+          "x-example": "DATE"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "producthunt-makers": {
+      "id": "producthunt-makers",
+      "method": "GET",
+      "path": "/producthunt/product/{id}/makers",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Product Hunt slug",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "\"clico\""
+        },
+        {
+          "description": "Pagination cursor",
+          "in": "query",
+          "name": "cursor",
+          "type": "string"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "producthunt-reviews": {
+      "id": "producthunt-reviews",
+      "method": "GET",
+      "path": "/producthunt/product/{id}/reviews",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Product Hunt slug",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "\"clico\""
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "producthunt-search": {
+      "id": "producthunt-search",
+      "method": "GET",
+      "path": "/producthunt/search",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "query",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "type",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "product",
+            "user",
+            "launch"
+          ]
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "featured",
+          "in": "query",
+          "type": "boolean"
+        },
+        {
+          "name": "topics",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Search keywords",
+          "in": "query",
+          "name": "query",
+          "required": true,
+          "type": "string",
+          "x-example": "\"ai\""
+        },
+        {
+          "default": "product",
+          "description": "Result type: **product** (default), **user**, or **launch**",
+          "enum": [
+            "product",
+            "user",
+            "launch"
+          ],
+          "in": "query",
+          "name": "type",
+          "type": "string"
+        },
+        {
+          "description": "Page number (1-based)",
+          "in": "query",
+          "minimum": 1,
+          "name": "page",
+          "type": "integer",
+          "x-example": 2
+        },
+        {
+          "default": false,
+          "description": "Launch search only: featured launches only",
+          "in": "query",
+          "name": "featured",
+          "type": "boolean"
+        },
+        {
+          "description": "Launch search only: comma-separated topic slugs",
+          "in": "query",
+          "name": "topics",
+          "type": "string",
+          "x-example": "ai-chatbots,chrome-extensions"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    }
+  }
+}
